@@ -1,13 +1,14 @@
 ---
 title: "The mental model problem"
 subtitle: "AI writes code faster than you can understand it"
-date: 2025-02-03
+date: 2026-02-12
+updated: 2026-08-27
 draft: false
 ---
 
 import SideNote from '@components/SideNote.astro'
 
-I had some legacy code from a side project that I kept procrastinating on, until a month ago I decided to refactor it with Claude Code. To be honest it felt like magic. All it took was 10 or 15 prompts and suddenly the tests passed, the project was modernised, I deployed it and moved on to something else. A week later the server started crashing because of a memory leak. <SideNote>i18n issue</SideNote> When I got the alert I opened the project to fix it and realised I had absolutely no idea where to start.
+I had some legacy code from a side project that I kept putting off. A month ago I decided to refactor it with Claude Code. To be honest it felt like magic. All it took was 10 or 15 prompts and suddenly the tests passed, the project was modernised, I deployed it and moved on to something else. A week later the server started crashing because of a memory leak. <SideNote>i18n issue</SideNote> When I got the alert I opened the project to fix it and realised I had absolutely no idea where to start.
 
 The problem is that I skipped the slow part of coding, and the slow part, it turns out, is where you learn how your own project works.
 
@@ -15,17 +16,15 @@ The problem is that I skipped the slow part of coding, and the slow part, it tur
 
 When you write code yourself you're doing more than typing. Every bug you chase and every weird edge case you hit ("why the hell is this happening?") goes into a mental map of the codebase, and after a while you can find your way around it because you suffered through building it.
 
-When the model writes the code, none of that happens. You get something that works, looks reasonable and runs fine, you think "cool, next task", and no map gets built. You end up lost in a codebase that is supposedly yours.
+When the model writes the code, none of that happens. You get something that works and looks reasonable, you think "cool, next task", and no map gets built. You end up lost in a codebase that is supposedly yours.
 
 You also lose the thinking that happens while you code. You hit an edge case and suddenly you're asking what should happen there, and that's a product question, not a technical one. Some of my best product ideas came while writing code, not in meetings, because code forces you to be specific in a way that a spec never does.
 
-I used to think typing was the slow part. It isn't. The slow part is understanding what you're building, and AI lets you skip that too if you're not careful.
-
 ## The slot machine
 
-Nir Eyal's [*Hooked*](https://www.nirandfar.com/hooked/) explains how products create habits through variable rewards. <SideNote>great read</SideNote> AI coding works exactly like that. Sometimes it nails in seconds something that would have taken you an hour, you get the little dopamine hit, and you keep pulling the lever even when the odds aren't great. Going back to writing the code by hand feels impossibly slow after that. Why would you, when you have emails to check and other things to do?
+Nir Eyal's [*Hooked*](https://www.nirandfar.com/hooked/) explains how products create habits through variable rewards. <SideNote>great read</SideNote> AI coding works exactly like that. Sometimes it does in seconds what would have taken you an hour, you get the little dopamine hit, and you keep pulling the lever even when the odds aren't great. Going back to writing the code by hand feels impossibly slow after that. Why would you, when you have emails to check and other things to do?
 
-The odds also change over time. Every model I've used felt sharper in its first weeks than a few months later. I don't know if the providers quietly tune them down, if the novelty wears off, or if I just start trusting them with harder tasks, but it happens every time. The model that impressed me on day one is a bit dumber by the time I've built a habit around it, and that inconsistent payout is exactly what keeps you pulling the lever.
+The odds also change over time. Every model I've used felt sharper in its first weeks than a few months later. I don't know if the providers quietly tune them down, if the novelty wears off, or if I just start trusting them with harder tasks, but it happens every time. The model that impressed me on day one is a bit dumber by the time I've built a habit around it, and that inconsistent payout is what keeps you pulling the lever.
 
 The bigger problem is that the output looks correct. It has clean variable names, familiar patterns, a sensible amount of comments and a plausible explanation, so your brain relaxes. I've nodded along to code that was confidently wrong. The tests passed, but the logic was broken in a way I only caught because I traced through it by hand.
 
@@ -38,7 +37,7 @@ At some point you have to stop prompting and open the editor, even if it's less 
 I've started splitting code into two buckets:
 
 - Code I don't need to model: low risk, follows conventions, easy to verify
-- Code I can't help modeling: business-critical, novel, or touching several systems at once
+- Code I need to model: business-critical, novel, or touching several systems at once
 
 AI handles the first bucket well. I rebuilt [RandomWheel](https://randomwheel.com/) from scratch with Claude Code. The project is small and familiar, the result is easy to check, and Claude got most of it right in one go.
 
@@ -46,16 +45,14 @@ The second bucket is the code I need to understand myself, and that's the part I
 
 So I try to:
 
-- Read every line before accepting it
-- Rewrite parts myself, even when it's slower
+- Read every line in the critical path before accepting it
+- ~~Rewrite parts myself, even when it's slower~~ <SideNote>as of 11/12 I don't do this anymore</SideNote>
 - Not ship anything I can't explain
 - Write a plan first for bigger tasks, so the mental model exists before the code does
 - Use AI to explain code, not only to write it. I don't see many people doing this and it's one of the best uses I've found
 
-Since I ran into this problem I've also hooked [termaid](https://github.com/fasouto/termaid) into Claude Code. It renders Mermaid diagrams in the terminal, so after a change Claude draws a diagram of what it touched and how the pieces connect. I read the diagram before I read the diff, and it gives me a regular moment to update my picture of the system.
+Since I ran into this problem I've also hooked [termaid](https://github.com/fasouto/termaid), a tool I wrote, into Claude Code. It renders Mermaid diagrams in the terminal, so after a change Claude draws a diagram of what it touched and how the pieces connect. I read the diagram before I read the diff, so I update my picture of the system after every change. In a distributed team it's even harder. Code ships so fast now that the architecture changes while you're working on something else, and I have to make an effort to keep up with it. The diagrams are how I do it.
 
-The lesson for me is that understanding doesn't come for free anymore. When you wrote every line, you learned the system as a side effect. Now you have to set time aside to learn it and keep refreshing that knowledge as the code changes.
+When you wrote every line, you learned the system as a side effect. Now you have to set time aside to learn it and keep refreshing that knowledge as the code changes.
 
-All of this is slower, but the next time the server crashes I'll know where to start.
-
-The tools will keep getting better and I'm going to keep using them. I just want to make sure I still understand what they build for me.
+Software development has always been about adapting. This time we have to adapt to the fact that understanding doesn't come for free anymore. It's slower, but the next time the server crashes I'll know where to start.
