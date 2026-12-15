@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   compressHTML: true,
   site: 'https://fabiosouto.me',
-  integrations: [compress(), mdx(), sitemap()],
+  integrations: [compress({ Exclude: [(file) => file.endsWith('.gif')] }), mdx(), sitemap()],
   vite: {
     css: {
       preprocessorOptions: {

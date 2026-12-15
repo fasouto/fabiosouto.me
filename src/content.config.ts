@@ -20,6 +20,9 @@ const projects = defineCollection({
     description: z.string().optional(),
     tags: z.array(z.string()).optional(),
     order: z.number().optional(),
+    group: z.enum(['product', 'open-source', 'small']),
+    url: z.string().url().optional(),
+    repo: z.string().url().optional(),
   }),
 })
 

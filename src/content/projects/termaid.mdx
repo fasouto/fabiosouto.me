@@ -4,15 +4,18 @@ subtitle: Mermaid diagrams in your terminal
 description: Render Mermaid diagrams as Unicode text art
 tags: ["Python", "CLI", "Developer Tools"]
 order: 1
+group: open-source
+url: https://termaid.com/
+repo: https://github.com/fasouto/termaid
 ---
 
-I was building a source code examination tool: it would read your codebase with AI and generate Mermaid diagrams of it, so you could zoom around different codebases and actually build a [mental model](/articles/the-mental-model-problem/) of the code. I needed it to show those diagrams without leaving the terminal, and Mermaid is everywhere, but every renderer needs a browser and there was no native Python library you could just import. So I wrote one.
+I was building a tool to examine source code. It would read your codebase with AI and generate Mermaid diagrams of it, so you could find your way around a new codebase and build a [mental model](/articles/the-mental-model-problem/) of it. I wanted those diagrams in the terminal. Mermaid is everywhere, but every renderer needs a browser, and there was no Python library you could just import. So I wrote one.
 
-I never finished the examination tool. But we still had Termaid, and it grew more than I expected: it now renders 18 diagram types, from flowcharts and sequence diagrams to git graphs and mindmaps, all as Unicode text art.
+I never finished the examination tool, but Termaid grew more than I expected. It now renders 19 diagram types as Unicode text art, including flowcharts, sequence diagrams, git graphs and mindmaps.
 
-The fun part was doing graph layout without a browser. Termaid parses the Mermaid syntax, places nodes on a grid using a barycenter heuristic (each node drifts toward the average position of its neighbors until the graph untangles itself), then routes every arrow with A* pathfinding so edges take clean right-angle turns instead of crashing through boxes. It also auto-fits diagrams to your terminal width, compacting them progressively when space gets tight.
+The fun part was doing graph layout without a browser. Termaid parses the Mermaid syntax, places nodes on a grid using a barycenter heuristic (each node drifts toward the average position of its neighbours until the graph untangles itself), then routes every arrow with A* pathfinding so edges take clean right-angle turns instead of crashing through boxes. It also fits diagrams to your terminal width, and compacts them step by step when space gets tight.
 
-It's pure Python with zero dependencies. If you have Rich installed you get colors and themes, and there's a Textual widget if you're building a TUI, but plain `print()` works fine too.
+It's pure Python with zero dependencies. If you have Rich installed you get colours and themes, and there's a Textual widget if you're building a TUI, but plain `print()` works fine too.
 
 ![Termaid playground rendering a flowchart](/projects/termaid-playground.png)
 
@@ -39,6 +42,6 @@ The playground at [termaid.com](https://termaid.com/) runs the actual package in
 └───────────────────────┘
 ```
 
-No mockups involved: what you see in the playground is exactly what your terminal will print.
+The playground isn't a mockup. What you see there is what your terminal will print.
 
 Try it with `pip install termaid` or `uvx termaid`. [Source on GitHub](https://github.com/fasouto/termaid).

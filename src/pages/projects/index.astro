@@ -5,20 +5,29 @@ import { getCollection } from 'astro:content'
 const projects = (await getCollection('projects')).sort(
   (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)
 )
+
+const groups = [
+  { id: 'product', title: 'Products' },
+  { id: 'open-source', title: 'Open source' },
+  { id: 'small', title: 'Small tools' },
+] as const
 ---
 
 <DefaultLayout title="Projects">
   <section class="projects my-16">
     <div class="container">
       <header class="projects-header">
-        <h1 class="page-title">Side Projects</h1>
+        <h1 class="page-title">Projects</h1>
       </header>
-      <ul class="project-list">
-        {projects.map((project) => (
+      {groups.map((group) => (
+        <section class="project-group">
+          <h2 class="group-title">{group.title}</h2>
+          <ul class="project-list">
+            {projects.filter((project) => project.data.group === group.id).map((project) => (
           <li class="project-item">
             <a href={`/projects/${project.id}`}>
               <div class="project-info">
-                <h2 class="project-title">{project.data.title}</h2>
+                <h3 class="project-title">{project.data.title}</h3>
                 {project.data.subtitle && (
                   <p class="project-subtitle">{project.data.subtitle}</p>
                 )}
@@ -31,8 +40,10 @@ const projects = (await getCollection('projects')).sort(
               </div>
             </a>
           </li>
-        ))}
-      </ul>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   </section>
 </DefaultLayout>
@@ -40,6 +51,20 @@ const projects = (await getCollection('projects')).sort(
 <style>
   .projects-header {
     margin-bottom: 4rem;
+  }
+
+  .project-group + .project-group {
+    margin-top: 5rem;
+  }
+
+  .group-title {
+    font-family: var(--font-note);
+    font-size: clamp(2rem, 5vw, 2.4rem);
+    font-weight: 600;
+    color: var(--foreground-color);
+    margin: 0 0 2rem 0;
+    display: inline-block;
+    transform: rotate(-1.5deg);
   }
 
   .project-list {

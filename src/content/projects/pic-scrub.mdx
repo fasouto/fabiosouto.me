@@ -3,14 +3,17 @@ title: PicScrub
 subtitle: Strip EXIF metadata from your photos
 description: Remove EXIF data from photos in your browser
 tags: ["Privacy", "Images"]
-order: 6
+order: 3
+group: open-source
+url: https://picscrub.com/
+repo: https://github.com/fasouto/picscrub
 ---
 
-This is the kind of project where you start small and end up in a rabbit hole. It began with wanting to understand how JPEG files actually work. It took more time than I'd like to admit.
+This is the kind of project where you start small and end up in a rabbit hole. It began with wanting to understand how JPEG files work. It took a lot longer than I planned.
 
-PicScrub removes EXIF, GPS, and other metadata from images. It works through direct binary manipulation rather than re-encoding, so image quality stays intact. Supports JPEG, PNG, WebP, GIF, SVG, TIFF, HEIC, DNG, and RAW formats.
+PicScrub removes EXIF, GPS, and other metadata from images. It edits the file's bytes directly instead of re-encoding the image, so the quality doesn't change. It supports JPEG, PNG, WebP, GIF, SVG, TIFF, HEIC, DNG, and RAW formats.
 
-Available as an [npm package](https://www.npmjs.com/package/picscrub) with zero dependencies, or use it directly at [picscrub.com](https://picscrub.com/). Everything runs in your browser, no uploads, no servers.
+It's available as an [npm package](https://www.npmjs.com/package/picscrub) with zero dependencies, or you can use it at [picscrub.com](https://picscrub.com/). Everything runs in your browser and nothing gets uploaded.
 
 ![PicScrub app](/projects/pic-scrub-app.png)
 

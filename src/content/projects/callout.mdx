@@ -1,0 +1,21 @@
+---
+title: Callout
+subtitle: Mark up what an AI wrote, like a teacher marks an essay
+description: A macOS app for correcting text an AI wrote, with a Claude Code plugin
+tags: ["Swift", "macOS", "Claude Code"]
+order: 2
+group: open-source
+repo: https://github.com/fasouto/callout
+---
+
+When an AI writes me a plan or a draft, correcting it usually means writing another message: "in step 2, use Postgres instead of Redis, cut the last paragraph, and that word is wrong". I end up describing the text instead of fixing it, and the longer the document, the more I leave out.
+
+Callout is a macOS menu-bar app that lets you mark up the text itself, the way a teacher marks an essay. You strike words out, replace them, add words, leave comments in the margin, and mark the parts that are good and should stay. Each mark goes back to the AI as a separate correction, with your comment attached.
+
+![A plan marked up in Callout: a word replaced, words struck out, a comment, a line kept, and words added at the caret](/projects/callout-demo.gif)
+
+It comes with a Claude Code plugin. When Claude finishes a plan, the plan opens in Callout before you approve it. You mark it up, send the feedback, and Claude revises it. When the new version comes back, Callout shows what changed since the one you saw. It works the same way with Claude's replies and with documents it writes for you, like a CV or a proposal.
+
+Outside Claude Code it works with any app. Select some text, press a shortcut, mark it up, and the corrected text or the feedback goes to your clipboard.
+
+It's written in Swift and runs on macOS 14 or later. It's open source under the MIT licence, and you can [download it from GitHub](https://github.com/fasouto/callout/releases/latest).
