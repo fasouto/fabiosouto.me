@@ -13,6 +13,9 @@ export async function getStaticPaths() {
 const { article } = Astro.props
 const { Content } = await render(article)
 const updatedDate = article.data.updated ? new Date(article.data.updated) : null
+const tenYearsAgo = new Date()
+tenYearsAgo.setFullYear(tenYearsAgo.getFullYear() - 10)
+const isOld = article.data.date < tenYearsAgo
 ---
 
 <DefaultLayout title={article.data.title}>
@@ -37,6 +40,11 @@ const updatedDate = article.data.updated ? new Date(article.data.updated) : null
     </header>
     <div class="article-container">
       <div class="article-content prose prose-lg max-w-none">
+        {isOld && (
+          <aside class="old-article-note">
+            I wrote this in {article.data.date.getFullYear()}, more than ten years ago. Some of it is probably out of date.
+          </aside>
+        )}
         <Content />
       </div>
     </div>
@@ -78,6 +86,16 @@ const updatedDate = article.data.updated ? new Date(article.data.updated) : null
     font-size: 0.9rem;
     color: var(--color-text-faint);
     margin-top: 1rem;
+  }
+
+  .old-article-note {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border-left: 3px solid var(--color-accent);
+    padding: 0.75rem 1rem;
+    margin: 0 0 2rem 0;
   }
 
   .article-content {
