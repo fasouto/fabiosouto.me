@@ -18,7 +18,7 @@ tenYearsAgo.setFullYear(tenYearsAgo.getFullYear() - 10)
 const isOld = article.data.date < tenYearsAgo
 ---
 
-<DefaultLayout title={article.data.title}>
+<DefaultLayout title={article.data.title} description={article.data.subtitle}>
   <article class="article my-16">
     <header class="article-header container">
       <h1 class="page-title article-title">{article.data.title}</h1>

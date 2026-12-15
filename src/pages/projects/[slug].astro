@@ -14,7 +14,7 @@ const { project } = Astro.props
 const { Content } = await render(project)
 ---
 
-<DefaultLayout title={project.data.title}>
+<DefaultLayout title={project.data.title} description={project.data.description ?? project.data.subtitle}>
   <article class="project my-16">
     <div class="container">
       <header class="project-header">

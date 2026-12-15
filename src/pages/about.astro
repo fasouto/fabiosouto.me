@@ -18,7 +18,7 @@ import DefaultLayout from '@layouts/DefaultLayout.astro'
           <p>Got an interesting problem? <a href="mailto:fabio@fabiosouto.me">Let's talk</a>. Email works best, but I'm also on <a href="https://linkedin.com/in/fabiosouto">LinkedIn</a> and <a href="https://github.com/fasouto">GitHub</a>.</p>
         </div>
         <div class="about-image">
-          <img src="/avatar.png" alt="Fabio Souto illustration" width="500" height="600" />
+          <img src="/avatar.png" alt="Fabio Souto illustration" width="341" height="900" />
           <span class="note">This is me (sort of)</span>
         </div>
       </div>
@@ -73,13 +73,8 @@ import DefaultLayout from '@layouts/DefaultLayout.astro'
   }
 
   @media (max-width: 767px) {
-    .about-image {
-      max-height: 270px;
-      overflow: hidden;
-    }
-
     .about-image img {
-      max-width: 200px;
+      max-width: 160px;
       margin: 0 auto;
     }
   }

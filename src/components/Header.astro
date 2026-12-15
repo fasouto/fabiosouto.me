@@ -107,11 +107,13 @@ import Logo from './Logo.astro'
       display: grid;
       grid-template-rows: 0fr;
       overflow: hidden;
-      transition: grid-template-rows 0.3s ease;
+      visibility: hidden;
+      transition: grid-template-rows 0.3s ease, visibility 0.3s;
     }
 
     nav.open {
       grid-template-rows: 1fr;
+      visibility: visible;
     }
 
     .menu {
