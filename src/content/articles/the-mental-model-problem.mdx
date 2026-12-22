@@ -8,7 +8,7 @@ draft: false
 
 import SideNote from '@components/SideNote.astro'
 
-I had some legacy code from a side project that I kept putting off. A month ago I decided to refactor it with Claude Code. To be honest it felt like magic. All it took was 10 or 15 prompts and suddenly the tests passed, the project was modernised, I deployed it and moved on to something else. A week later the server started crashing because of a memory leak. <SideNote>i18n issue</SideNote> When I got the alert I opened the project to fix it and realised I had absolutely no idea where to start.
+I had some legacy code from a side project that I kept putting off. A month ago I decided to refactor it with Claude Code. To be honest it felt like magic. All it took was 10 or 15 prompts and suddenly the tests passed, the project was modernised, I deployed it and moved on to something else. A week later the server started crashing because of a memory leak. <SideNote anchor="a memory leak">i18n issue</SideNote> When I got the alert I opened the project to fix it and realised I had absolutely no idea where to start.
 
 The problem is that I skipped the slow part of coding, and the slow part, it turns out, is where you learn how your own project works.
 
@@ -22,7 +22,7 @@ You also lose the thinking that happens while you code. You hit an edge case and
 
 ## The slot machine
 
-Nir Eyal's [*Hooked*](https://www.nirandfar.com/hooked/) explains how products create habits through variable rewards. <SideNote>great read</SideNote> AI coding works exactly like that. Sometimes it does in seconds what would have taken you an hour, you get the little dopamine hit, and you keep pulling the lever even when the odds aren't great. Going back to writing the code by hand feels impossibly slow after that. Why would you, when you have emails to check and other things to do?
+Nir Eyal's [*Hooked*](https://www.nirandfar.com/hooked/) explains how products create habits through variable rewards. <SideNote anchor="Hooked">great read</SideNote> AI coding works exactly like that. Sometimes it does in seconds what would have taken you an hour, you get the little dopamine hit, and you keep pulling the lever even when the odds aren't great. Going back to writing the code by hand feels impossibly slow after that. Why would you, when you have emails to check and other things to do?
 
 The odds also change over time. Every model I've used felt sharper in its first weeks than a few months later. I don't know if the providers quietly tune them down, if the novelty wears off, or if I just start trusting them with harder tasks, but it happens every time. The model that impressed me on day one is a bit dumber by the time I've built a habit around it, and that inconsistent payout is what keeps you pulling the lever.
 
@@ -46,7 +46,7 @@ The second bucket is the code I need to understand myself, and that's the part I
 So I try to:
 
 - Read every line in the critical path before accepting it
-- ~~Rewrite parts myself, even when it's slower~~ <SideNote>as of 11/12 I don't do this anymore</SideNote>
+- ~~Rewrite parts myself, even when it's slower~~ <SideNote anchor="Rewrite parts myself, even when it's slower">as of 11/12 I don't do this anymore</SideNote>
 - Not ship anything I can't explain
 - Write a plan first for bigger tasks, so the mental model exists before the code does
 - Use AI to explain code, not only to write it. I don't see many people doing this and it's one of the best uses I've found

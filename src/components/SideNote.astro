@@ -1,11 +1,12 @@
 ---
 interface Props {
-  offset?: string;
+  /** Text earlier in the same paragraph that the note refers to: the note is centred on it and underlines it on hover. */
+  anchor?: string;
 }
 
-const { offset = '0' } = Astro.props;
+const { anchor } = Astro.props;
 ---
 
-<span class="sidenote" style={`top: ${offset};`}>
+<span class="sidenote" data-anchor={anchor}>
   <slot />
 </span>

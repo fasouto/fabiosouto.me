@@ -51,6 +51,96 @@ const isOld = article.data.date < tenYearsAgo
   </article>
 </DefaultLayout>
 
+<script>
+  const HIGHLIGHT = 'sidenote-anchor'
+  const BLOCK = 'p, li, h1, h2, h3, h4, h5, h6, blockquote, td'
+
+  // Smart quotes would make "It's" in the source miss "It’s" on the page.
+  // Every replacement is one character, so offsets stay aligned.
+  const normalize = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+
+  function anchorRange(note: HTMLElement): Range | null {
+    const anchor = note.dataset.anchor
+    const block = note.parentElement?.closest(BLOCK)
+    if (!anchor || !block) return null
+
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+    const nodes: Text[] = []
+    let text = ''
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (note.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) {
+        if (node.parentElement?.closest('.sidenote')) continue
+        nodes.push(node as Text)
+        text += node.data
+      }
+    }
+
+    const start = normalize(text).lastIndexOf(normalize(anchor))
+    if (start === -1) {
+      console.warn(`SideNote anchor not found: "${anchor}"`)
+      return null
+    }
+
+    const range = document.createRange()
+    const end = start + anchor.length
+    let offset = 0
+    for (const node of nodes) {
+      const next = offset + node.data.length
+      if (start >= offset && start < next) range.setStart(node, start - offset)
+      if (end > offset && end <= next) {
+        range.setEnd(node, end - offset)
+        break
+      }
+      offset = next
+    }
+    return range
+  }
+
+  // Wide screens put each note in the margin, centred on its anchor's box,
+  // so an anchor that wraps gets its note between the two lines.
+  const WIDE = window.matchMedia('(min-width: 1200px)')
+  const GAP = 16
+
+  function placeNotes(content: HTMLElement) {
+    let floor = -Infinity
+    for (const note of content.querySelectorAll<HTMLElement>('.sidenote[data-anchor]')) {
+      note.style.top = ''
+      if (!WIDE.matches) continue
+      const range = anchorRange(note)
+      if (!range) continue
+      const anchor = range.getBoundingClientRect()
+      const middle = anchor.top + anchor.height / 2 - content.getBoundingClientRect().top
+      const top = Math.max(middle - note.offsetHeight / 2, floor)
+      note.style.top = `${top}px`
+      floor = top + note.offsetHeight + GAP
+    }
+  }
+
+  // Charts that draw after load, web fonts and resizes all move the anchors.
+  let observer: ResizeObserver | undefined
+  document.addEventListener('astro:page-load', () => {
+    observer?.disconnect()
+    const content = document.querySelector<HTMLElement>('.article-content')
+    if (!content) return
+    observer = new ResizeObserver(() => placeNotes(content))
+    observer.observe(content)
+    document.fonts.ready.then(() => placeNotes(content))
+  })
+
+  if ('highlights' in CSS) {
+    document.addEventListener('pointerover', (event) => {
+      const note = (event.target as Element).closest<HTMLElement>('.sidenote[data-anchor]')
+      if (!note) return
+      const range = anchorRange(note)
+      if (range) CSS.highlights.set(HIGHLIGHT, new Highlight(range))
+    })
+    document.addEventListener('pointerout', (event) => {
+      const note = (event.target as Element).closest('.sidenote[data-anchor]')
+      if (note && !note.contains(event.relatedTarget as Node)) CSS.highlights.delete(HIGHLIGHT)
+    })
+  }
+</script>
+
 <style is:global>
   .article-container {
     max-width: 720px;
@@ -118,19 +208,20 @@ const isOld = article.data.date < tenYearsAgo
     transform: rotate(-1deg);
   }
 
+  .sidenote[data-anchor] {
+    cursor: default;
+  }
+
+  ::highlight(sidenote-anchor) {
+    text-decoration: underline 2px var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+
   @media (min-width: 1200px) {
     .sidenote {
-      float: right;
-      clear: right;
-      margin-right: -260px;
+      position: absolute;
+      right: -260px;
       width: 220px;
-      margin-top: -0.2rem;
-      margin-bottom: 1rem;
-    }
-
-    h2 .sidenote,
-    h3 .sidenote {
-      margin-top: 0;
     }
   }
 
