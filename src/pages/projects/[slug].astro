@@ -2,6 +2,7 @@
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { getCollection, render } from 'astro:content'
 import { breadcrumbs } from '../../lib/schema'
+import ProjectImage from '@components/ProjectImage.astro'
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects')
@@ -39,7 +40,7 @@ const siteLabel = project.data.url && new URL(project.data.url).hostname.replace
         )}
       </header>
       <div class="project-content prose prose-lg max-w-none">
-        <Content />
+        <Content components={{ img: ProjectImage }} />
       </div>
     </div>
   </article>

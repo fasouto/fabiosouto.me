@@ -1,6 +1,8 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
-import { person, website } from '../lib/schema'
+import { Image } from 'astro:assets'
+import { person } from '../lib/schema'
+import avatar from '../assets/avatar.png'
 ---
 
 <DefaultLayout title="About" schema={[person()]}>
@@ -19,7 +21,7 @@ import { person, website } from '../lib/schema'
           <p>Got an interesting problem? <a href="mailto:fabio@fabiosouto.me">Let's talk</a>. Email works best, but I'm also on <a href="https://linkedin.com/in/fabiosouto">LinkedIn</a> and <a href="https://github.com/fasouto">GitHub</a>.</p>
         </div>
         <div class="about-image">
-          <img src="/avatar.png" alt="Fabio Souto illustration" width="341" height="900" />
+          <Image src={avatar} alt="Fabio Souto illustration" widths={[170, 341]} sizes="(max-width: 767px) 160px, 341px" loading="eager" />
           <span class="note">This is me (sort of)</span>
         </div>
       </div>

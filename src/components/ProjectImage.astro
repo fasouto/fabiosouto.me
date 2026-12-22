@@ -1,0 +1,28 @@
+---
+// Markdown images on project pages. Screenshots in src/assets arrive as imported
+// images and are resized to the 656px column (and 2x for retina) as WebP.
+// GIFs live in public/ and arrive as plain paths: they are served as they are.
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+
+interface Props {
+  src: ImageMetadata | string
+  alt: string
+}
+
+const { src, alt } = Astro.props
+const COLUMN = 656
+// Never upscale: a screenshot narrower than the column is served at its own width.
+const widths = typeof src === 'string' ? [] : [COLUMN, COLUMN * 2].filter((width) => width < src.width).concat(src.width).slice(0, 2)
+---
+
+{typeof src === 'string' ? (
+  <img src={src} alt={alt} loading="lazy" decoding="async" />
+) : (
+  <Image
+    src={src}
+    alt={alt}
+    widths={widths}
+    sizes={`(max-width: ${COLUMN}px) 100vw, ${COLUMN}px`}
+  />
+)}

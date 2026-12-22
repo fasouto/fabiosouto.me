@@ -12,7 +12,7 @@ interface Card {
   title: string
   subtitle?: string
   meta?: string
-  /** Screenshot under public/ shown on the right; the avatar when absent. */
+  /** Screenshot under src/assets/ shown on the right; the avatar when absent. */
   picture?: string
 }
 
@@ -31,7 +31,7 @@ export const getStaticPaths = (async () => {
     cards[`articles/${id}`] = { title: data.title, subtitle: data.subtitle, meta: date }
   }
   for (const { id, data } of projects) {
-    cards[`projects/${id}`] = { title: data.title, subtitle: data.subtitle, picture: `projects/${id}.png` }
+    cards[`projects/${id}`] = { title: data.title, subtitle: data.subtitle, picture: `src/assets/projects/${id}.png` }
   }
   return Object.entries(cards).map(([route, card]) => ({ params: { route }, props: card }))
 }) satisfies GetStaticPaths
@@ -53,8 +53,8 @@ const fonts = Promise.all([
   { name: 'Caveat', data: caveat, weight: 600 as const },
 ])
 
-async function dataUri(publicPath: string, width: number) {
-  const png = await sharp(join(process.cwd(), 'public', publicPath))
+async function dataUri(path: string, width: number) {
+  const png = await sharp(join(process.cwd(), path))
     .resize({ width })
     .png()
     .toBuffer()
@@ -85,7 +85,7 @@ export const GET: APIRoute = async ({ props }) => {
           boxShadow: '0 20px 50px rgba(26, 26, 26, 0.12)',
         }, undefined, { src }),
       )
-    : await dataUri('avatar.png', 220).then(({ src, width = 220, height = 580 }) =>
+    : await dataUri('src/assets/avatar.png', 220).then(({ src, width = 220, height = 580 }) =>
         el('img', { position: 'absolute', right: 110, bottom: 0, width: 200, height: Math.round((200 * height) / width) }, undefined, { src }),
       )
 

@@ -1,6 +1,11 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { getCollection } from 'astro:content'
+import { Image } from 'astro:assets'
+
+// Each project's thumbnail is src/assets/projects/<id>.png
+const thumbnails = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/*.png', { eager: true })
+const thumbnail = (id: string) => thumbnails[`../../assets/projects/${id}.png`].default
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)
@@ -33,9 +38,11 @@ const groups = [
                 )}
               </div>
               <div class="project-image">
-                <img
-                  src={`/projects/${project.id}.png`}
+                <Image
+                  src={thumbnail(project.id)}
                   alt={project.data.title}
+                  widths={[440, 880]}
+                  sizes="(max-width: 640px) 100vw, 220px"
                 />
               </div>
             </a>
