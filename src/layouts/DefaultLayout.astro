@@ -5,11 +5,14 @@ import SiteMeta from '@components/SiteMeta.astro'
 import Header from '@components/Header.astro'
 import { ClientRouter } from 'astro:transitions'
 
+// Every page has a social card at /og/<path>.png, drawn by src/pages/og/[...route].png.ts
+const path = Astro.url.pathname.replace(/^\/|\/$/g, '')
+
 const {
   title = 'Fabio Souto',
   description = 'I make things for the internet.',
-  url = Astro.site,
-  image = 'social-preview-image.png',
+  url = new URL(Astro.url.pathname, Astro.site).href,
+  image = `og/${path || 'index'}.png`,
   author = 'Fabio Souto',
 } = Astro.props
 ---
