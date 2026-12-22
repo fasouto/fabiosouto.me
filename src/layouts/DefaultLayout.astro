@@ -4,6 +4,21 @@ import '../assets/scss/index.scss'
 import SiteMeta from '@components/SiteMeta.astro'
 import Header from '@components/Header.astro'
 import { ClientRouter } from 'astro:transitions'
+import type { SchemaNode } from '../lib/schema'
+
+interface Props {
+  title?: string
+  description?: string
+  url?: string
+  image?: string
+  author?: string
+  /** Dates of an article page: switches og:type to article and adds its times. */
+  article?: { published: Date; modified?: Date }
+  /** schema.org nodes for this page, written as one JSON-LD graph. */
+  schema?: SchemaNode[]
+  /** Keeps the page out of search results and drops its canonical link (the 404 page). */
+  noindex?: boolean
+}
 
 // Every page has a social card at /og/<path>.png, drawn by src/pages/og/[...route].png.ts
 const path = Astro.url.pathname.replace(/^\/|\/$/g, '')
@@ -14,6 +29,9 @@ const {
   url = new URL(Astro.url.pathname, Astro.site).href,
   image = `og/${path || 'index'}.png`,
   author = 'Fabio Souto',
+  article,
+  schema = [],
+  noindex = false,
 } = Astro.props
 ---
 
@@ -31,7 +49,27 @@ const {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=EB+Garamond:ital,wght@0,400..500;1,400..500&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
 
-    <SiteMeta title={title} description={description} url={url} image={image} author={author} />
+    <SiteMeta title={title} description={description} url={url} image={image} author={author} article={article} noindex={noindex} />
+    <link rel="alternate" type="application/rss+xml" title="Fabio Souto" href="/rss.xml" />
+    {schema.length > 0 && (
+      <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': schema })} />
+    )}
+
+    {import.meta.env.PROD && (
+      <>
+        <!-- Google Analytics 4. Page views are sent on astro:page-load, which fires on the first load and after every client-side navigation -->
+        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-NKC4WRJ5BZ"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || []
+          function gtag() { dataLayer.push(arguments) }
+          gtag('js', new Date())
+          gtag('config', 'G-NKC4WRJ5BZ', { send_page_view: false })
+          document.addEventListener('astro:page-load', () => {
+            gtag('event', 'page_view', { page_location: location.href, page_title: document.title })
+          })
+        </script>
+      </>
+    )}
 
     <!-- Enable Astro View Transitions for all browsers -->
     <ClientRouter />

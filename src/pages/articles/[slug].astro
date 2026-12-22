@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { getCollection, render } from 'astro:content'
+import { blogPosting, breadcrumbs } from '../../lib/schema'
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles', ({ data }) => !data.draft)
@@ -16,9 +17,26 @@ const updatedDate = article.data.updated ? new Date(article.data.updated) : null
 const tenYearsAgo = new Date()
 tenYearsAgo.setFullYear(tenYearsAgo.getFullYear() - 10)
 const isOld = article.data.date < tenYearsAgo
+const url = new URL(Astro.url.pathname, Astro.site).href
+const schema = [
+  blogPosting({
+    url,
+    title: article.data.title,
+    description: article.data.subtitle,
+    image: new URL(`og/articles/${article.id}.png`, Astro.site).href,
+    published: article.data.date,
+    modified: updatedDate ?? undefined,
+  }),
+  breadcrumbs({ name: 'Articles', path: '/articles/' }, article.data.title),
+]
 ---
 
-<DefaultLayout title={article.data.title} description={article.data.subtitle}>
+<DefaultLayout
+  title={article.data.title}
+  description={article.data.subtitle}
+  article={{ published: article.data.date, modified: updatedDate ?? undefined }}
+  schema={schema}
+>
   <article class="article my-16">
     <header class="article-header container">
       <h1 class="page-title article-title">{article.data.title}</h1>

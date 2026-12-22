@@ -1,8 +1,9 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { person, website } from '../lib/schema'
 ---
 
-<DefaultLayout title="About">
+<DefaultLayout title="About" schema={[person()]}>
   <section class="about my-16">
     <div class="container">
       <header class="about-header">

@@ -1,9 +1,10 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { person, website } from '../lib/schema'
 import Hero from '@components/Hero.astro'
 ---
 
-<DefaultLayout title="Home">
+<DefaultLayout title="Home" schema={[website(), person()]}>
   <Hero />
 
 </DefaultLayout>
