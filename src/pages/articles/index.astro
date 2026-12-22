@@ -6,7 +6,7 @@ const articles = await getCollection('articles', ({ data }) => !data.draft)
 const sortedArticles = articles.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
 ---
 
-<DefaultLayout title="Articles">
+<DefaultLayout title="Articles" description="Articles on AI, coding, data and the web, by a product manager who still writes code.">
   <section class="articles my-16">
     <div class="container">
       <header class="articles-header">

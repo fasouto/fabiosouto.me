@@ -7,7 +7,7 @@ export async function GET(context) {
 
   return rss({
     title: 'Fabio Souto',
-    description: 'I make things for the internet.',
+    description: "I'm Fabio Souto, a product manager with a technical background and 15+ years building for the web. I write about AI, data and code, and build small tools.",
     site: context.site,
     items: sortedArticles.map((article) => ({
       title: article.data.title,
