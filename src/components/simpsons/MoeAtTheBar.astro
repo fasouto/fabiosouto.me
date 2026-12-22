@@ -1,0 +1,165 @@
+---
+// Moe's scenes set at his bar, in five groups of seasons. From the run 20261221-simpsons-home (data.csv):
+// scenes at a location with "Moe" in its name, leaving out his home, car, restaurant and the Moeview Motel,
+// over all the scenes he speaks in
+const groups = [
+  { seasons: '1 to 4', share: 0.7033 },
+  { seasons: '5 to 8', share: 0.3147 },
+  { seasons: '9 to 13', share: 0.346 },
+  { seasons: '14 to 20', share: 0.3217 },
+  { seasons: '21 to 26', share: 0.3802 },
+]
+const label = groups.map((g) => `seasons ${g.seasons}, ${Math.round(g.share * 100)}%`).join('; ')
+---
+
+<figure class="snet-moe not-prose">
+  <figcaption>Share of Moe's scenes that are set at his bar</figcaption>
+  <svg id="moe-bar" data-groups={JSON.stringify(groups)} role="img" aria-label={`Share of Moe's scenes set at his bar: ${label}.`}></svg>
+</figure>
+
+<script>
+  import * as d3 from 'd3'
+
+  type Group = { seasons: string; share: number }
+
+  function draw(el: SVGSVGElement) {
+    const groups: Group[] = JSON.parse(el.dataset.groups!)
+    const W = Math.max(300, Math.min(680, el.clientWidth))
+    const NARROW = W < 520
+    const H = NARROW ? 260 : 290
+    const M = { t: 30, r: NARROW ? 20 : 30, b: NARROW ? 50 : 40, l: NARROW ? 38 : 46 }
+    const svg = d3.select(el).attr('viewBox', `0 0 ${W} ${H}`)
+    svg.selectAll('*').remove()
+    const x = d3.scalePoint(d3.range(groups.length), [M.l + (NARROW ? 18 : 34), W - M.r - (NARROW ? 18 : 34)])
+    const y = d3.scaleLinear([0, 0.8], [H - M.b, M.t])
+    const pct = d3.format('.0%')
+    for (const v of [0, 0.2, 0.4, 0.6, 0.8]) {
+      svg.append('line').attr('class', 'rule').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(v)).attr('y2', y(v))
+      svg.append('text').attr('class', 'tick').attr('x', M.l - 8).attr('y', y(v) + 4).attr('text-anchor', 'end').text(pct(v))
+    }
+    groups.forEach((g, i) =>
+      svg.append('text').attr('class', 'tick').attr('x', x(i)!).attr('y', H - M.b + 22).attr('text-anchor', 'middle')
+        .text((NARROW ? '' : 'Seasons ') + g.seasons),
+    )
+    if (NARROW)
+      svg.append('text').attr('class', 'tick').attr('x', (M.l + W - M.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').text('Seasons')
+    const line = d3.line<Group>().x((_, i) => x(i)!).y((g) => y(g.share))
+    svg.append('path').attr('d', line(groups)).attr('class', 'line')
+    groups.forEach((g, i) => {
+      svg.append('circle').attr('cx', x(i)!).attr('cy', y(g.share)).attr('r', 5.5).attr('class', 'dot')
+      // the second number moves right, off the steep drop that arrives from the left
+      const shift = i === 1 ? (NARROW ? 9 : 14) : 0
+      svg.append('text').attr('class', 'val').attr('x', x(i)! + shift).attr('y', y(g.share) - 13)
+        .attr('text-anchor', i === 1 && !NARROW ? 'start' : 'middle').text(pct(g.share))
+    })
+    svg.append('text').attr('class', 'name').attr('x', x(0)! + (NARROW ? 22 : 30)).attr('y', y(groups[0].share) - 6).text('Moe, at the bar')
+  }
+
+  let controller: AbortController | null = null
+
+  async function mount() {
+    controller?.abort()
+    controller = null
+    const el = document.getElementById('moe-bar') as SVGSVGElement | null
+    if (!el) return
+    controller = new AbortController()
+    const { signal } = controller
+    await document.fonts.ready
+    if (signal.aborted) return
+    draw(el)
+    let width = innerWidth
+    let timer: ReturnType<typeof setTimeout>
+    addEventListener('resize', () => {
+      if (innerWidth === width) return
+      width = innerWidth
+      clearTimeout(timer)
+      timer = setTimeout(() => draw(el), 120)
+    }, { signal })
+    signal.addEventListener('abort', () => clearTimeout(timer))
+  }
+
+  document.addEventListener('astro:page-load', mount)
+  document.addEventListener('astro:before-swap', () => {
+    controller?.abort()
+    controller = null
+  })
+</script>
+
+<style is:global>
+  .snet-moe {
+    --ink: var(--brand-ink);
+    --ink-soft: var(--color-text-muted);
+    --ink-faint: var(--color-text-faint);
+    --rule: var(--color-border);
+    --accent: var(--color-accent);
+    --paper: var(--brand-paper);
+    margin: 2rem 0;
+    color: var(--ink);
+  }
+
+  .snet-moe svg text {
+    font-family: var(--font-serif);
+  }
+
+  /* the caption reads as the chart's legend: small type in the interface font, led by a swatch of the line */
+  .snet-moe figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .snet-moe figcaption::before {
+    content: '';
+    flex: none;
+    width: 1.25rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .snet-moe svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .snet-moe .rule {
+    stroke: var(--rule);
+  }
+
+  .snet-moe .tick {
+    font-size: 13.5px;
+    fill: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .snet-moe .line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .snet-moe .dot {
+    fill: var(--accent);
+    stroke: var(--paper);
+    stroke-width: 1.5;
+  }
+
+  .snet-moe .val,
+  .snet-moe .name {
+    font-size: 15.5px;
+    font-weight: 500;
+    fill: color-mix(in oklab, var(--accent) 75%, black);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

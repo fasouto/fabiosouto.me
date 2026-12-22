@@ -1,0 +1,61 @@
+---
+title: "Who holds Springfield together?"
+subtitle: "The loneliest man in Springfield knows everybody"
+date: 2026-12-16
+draft: false
+---
+
+import SideNote from '@components/SideNote.astro'
+import SimpsonsNetwork from '@components/simpsons/SimpsonsNetwork.astro'
+import MoeAtTheBar from '@components/simpsons/MoeAtTheBar.astro'
+
+I grew up with The Simpsons and never stopped watching. It's probably the show I've seen the most, and yes, I know it's old. <SideNote>Second place: The Office. Yes, I'm an NPC.</SideNote> All those hours left me with a feeling that everyone in Springfield knows everyone. A [Kaggle dataset](https://www.kaggle.com/datasets/prashant111/the-simpsons-dataset) of the scripts had been on my TODO list since 2018, so I finally checked. Turns out Springfield really is a small town.
+
+<SimpsonsNetwork />
+
+Those numbers come from the scripts of 564 episodes. I [counted who's in a scene with whom](#how-this-was-made). The chart is limited to the regulars, the 50 characters who speak in at least 40 episodes. Nearly every pair of them has shared a scene at some point.
+
+Fourteen of them have shared a scene with **all** the others, including Moe, Skinner and Chief Wiggum. Most of the pairs who never have are minor characters, but a few are strange. Mrs. Krabappel has never shared one with Selma, and Martin has never shared one with Reverend Lovejoy. Superintendent Chalmers has avoided Patty for 22 years. Lucky him.
+
+So who holds the place together? On paper, the Simpsons, all 26 seasons. But it's their show, so they meet everyone by default. The question is who connects everybody else.
+
+## No one leads for long
+
+The chart above crowns a winner every season. Skinner wins 8, Moe 6 and Chief Wiggum 4. But the race is close, and one scene can swing it. Season 8 is the busiest of all, and Chief Wiggum wins it. In "You Only Move Twice" <SideNote>the Hank Scorpio one</SideNote> the whole town lines up to wave the Simpsons goodbye, and half of the 50 characters get a line. Five of the people Wiggum meets that season are from that goodbye. <button type="button" class="season-go" data-go="7">Show season 8</button>
+
+Take the single biggest scene out of each season and the leader changes in 11 of the 26. So much for crowning a winner every season. Over the whole run, though, two names keep coming back, **Skinner** and **Moe**.
+
+## Skinner is the way into the school
+
+The school is the biggest circle in town, and the principal links it to the rest. Leave the Simpsons out and trace the shortest route from any character to any other, and Skinner is the stop that comes up most. <SideNote>network nerds call this betweenness</SideNote>
+
+Most of his scenes are with people from that building, though, and more so in the later seasons. In seasons 5 to 13 he shared scenes with 19 characters a season from outside the school. In the last six seasons it's 7. He also sees much less of Mrs. Krabappel and a lot more of Superintendent Chalmers, so he spends more of his time being shouted at. <button type="button" class="season-go" data-go="11">Show season 12</button>
+
+## Moe is the way into everything else
+
+The chart sorts the town into circles, like the school, the church, the police and town hall, and Mr. Burns and Smithers. In an average season, Moe shares a scene with somebody from nearly every circle that isn't his own. Nobody reaches more. <SideNote>Mr. Burns is a close second.</SideNote> And he does it season after season. Moe is among the three best-connected characters in 21 of the 26 seasons. Skinner makes it in 13. <button type="button" class="season-go" data-go="23">Show season 24</button>
+
+Part of this is just screen time. Moe has more lines of dialogue than anyone in town except Mr. Burns, and people who talk more meet more people. But Skinner talks almost as much and reaches far fewer circles. The difference is where Moe goes. Only a fifth of his scenes with people from other circles happen at the bar.
+
+It wasn't always like that. In the first four seasons, Moe is at his bar in 70% of his scenes. In season 5 it drops to 25%, and since then it has stayed around a third. Moe connects Springfield by leaving it.
+
+<MoeAtTheBar />
+
+The show plays Moe as its loneliest man, but he knows everybody. If anyone holds Springfield together, it's the bartender. Somebody tell him.
+
+<p class="back-to-chart"><button type="button" class="season-go" data-go="all">Go back to the chart</button></p>
+
+<div class="snet-method not-prose">
+<p>This article is not affiliated with or endorsed by the makers of <i>The Simpsons</i> or Disney.</p>
+<details id="how-this-was-made">
+  <summary>How this was made</summary>
+  <p>Two characters get a line when they both speak in the same scene. The more scenes they share, the thicker the line. Bigger discs share scenes with more characters.</p>
+  <p>The data is the scripts of 564 episodes of <i>The Simpsons</i> from seasons 1 to 26, December 1989 to March 2015. Season 26 is incomplete. <a href="https://toddwschneider.com/">Todd W. Schneider</a> scraped the scripts for his post <a href="https://toddwschneider.com/posts/the-simpsons-by-the-data/">"The Simpsons by the Data"</a>, and the dataset is now <a href="https://www.kaggle.com/datasets/prashant111/the-simpsons-dataset">on Kaggle</a>. The scripts mark 17,593 scenes, a new one at each scene heading. Name variants such as "Homer's Brain" count for their character.</p>
+  <p>Two characters share a scene when both have a spoken line in it. The order of the lines doesn't matter, so the chart doesn't know who answered whom, or whether the two spoke to each other at all. A crowd scene joins everyone who speaks in it. A crowd scene is one where 10 or more of the 50 speak, and there are 71. Without them, Skinner and Moe still come out on top. The family means Homer, Marge, Bart and Lisa. Grampa counts as part of the town.</p>
+  <p>A character is in the chart if they speak in at least 40 episodes and share 12 or more scenes with at least one character outside the family. The chart shows those 50 characters and the 1,128 pairs among them who share at least one scene. A character's count is how many of the other 49 they share a scene with in the season or episode shown. The leader of a season has the highest count outside the family, and a shared lead counts for both. With all seasons shown, a disc shows the average season, since over the whole run nearly everyone has met nearly everyone.</p>
+  <p>Lines also get darker with more shared scenes. Width follows a square-root scale from one scene, the thinnest line, to the most scenes any pair shares in the view, the thickest. The scale resets for each season or episode. When seasons are added up, it stays on the scale of the whole run, so lines only ever grow. Lines to the four Simpsons are fainter.</p>
+  <p>An algorithm grouped the characters into circles from the pairs with 12 or more scenes, after setting the family aside, and I named the circles. Every figure about circles depends on that grouping. That includes the circles a character reaches, the characters from outside the school, and Moe's scenes with people from other circles. The shortest routes leave the family out and count pairs who share more scenes as closer.</p>
+  <p>For the chart of Moe at the bar, I used the place the scripts give for every scene, and a scene counts when Moe speaks in it. His bar is any location with "Moe" in its name, like the tavern, its back room and Flaming Moe's, except his home, his car, his restaurant and the Moeview Motel. The chart groups the seasons because one season holds too few of his scenes to draw a steady line. He has between 12 and 65 a season, and 999 in all.</p>
+  <p>If you read all of this, thank you. You're my people.</p>
+</details>
+</div>

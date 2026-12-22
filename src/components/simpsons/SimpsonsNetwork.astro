@@ -1,0 +1,928 @@
+---
+// The interactive network of Springfield. Season buttons in the article (data-go) and the
+// Burns and Smithers bars (BurnsSmithers.astro) drive it, so it must be on the same page.
+---
+
+<section class="snet not-prose" aria-labelledby="snet-title">
+  <div class="snet-head">
+    <h2 id="snet-title">Who shares a scene with whom, season by season</h2>
+    <p class="snet-lede">
+      The four Simpsons share scenes with almost everyone, so I won&rsquo;t count them. Of the rest, Principal Skinner shares a
+      scene with the most characters in 8 of the 26 seasons. Moe does it in 6 and Chief Wiggum in 4.
+      <span class="how"
+        ><span class="by-mouse">Hit play, or click a season. Hover over a character to see who they share scenes with.</span
+        ><span class="by-touch"
+          >Hit play, or use the arrows to step through the seasons. Tap a character to see who they share scenes with.</span
+        ></span
+      >
+    </p>
+  </div>
+  <div class="player" role="group" aria-label="Seasons">
+    <div class="now"><output id="season-out"></output><button type="button" id="all" hidden>Show all seasons</button></div>
+    <div class="bar">
+      <button type="button" id="play" aria-label="Play"><span class="icon" aria-hidden="true"></span></button>
+      <button type="button" id="prev" class="step" aria-label="Previous season"><span aria-hidden="true"></span></button>
+      <button type="button" id="next" class="step" aria-label="Next season"><span aria-hidden="true"></span></button>
+      <div id="timeline" role="slider" tabindex="0" aria-label="Season"><div id="ruler"></div><div id="thumb" hidden></div></div>
+    </div>
+    <div class="opts">
+      <label class="switch"
+        ><input type="checkbox" id="cum" role="switch" /><span class="knob" aria-hidden="true"></span>Add up from season 1</label
+      >
+      <label class="switch"
+        ><input type="checkbox" id="byep" role="switch" /><span class="knob" aria-hidden="true"></span>Go episode by episode</label
+      >
+    </div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <figure class="snet-figure">
+    <svg
+      id="chart"
+      viewBox="0 0 1200 820"
+      role="img"
+      aria-label="Network of 50 recurring characters of The Simpsons over 26 seasons, coloured by circle and sized by how many of the others they share a scene with in a season. The four Simpsons sit at the centre. Outside the family, Principal Skinner leads 8 seasons, Moe 6 and Chief Wiggum 4."
+    ></svg>
+    <div class="tip" id="tip"></div>
+  </figure>
+</section>
+
+<script>
+  // at widths the CSS minimums were not measured for, the status line still never shrinks while the chart plays:
+  // it keeps the tallest height it has reached until the mode or the width changes
+  function holdStatusHeight(signal: AbortSignal) {
+    const status = document.getElementById('status')
+    if (!status) return
+    let tallest = 0
+    const release = () => {
+      tallest = 0
+      status.style.minHeight = ''
+    }
+    const observer = new ResizeObserver(() => {
+      if (status.offsetHeight <= tallest) return
+      tallest = status.offsetHeight
+      status.style.minHeight = `${tallest}px`
+    })
+    observer.observe(status)
+    signal.addEventListener('abort', () => observer.disconnect())
+    for (const id of ['byep', 'cum']) document.getElementById(id)?.addEventListener('change', release, { signal })
+    let width = innerWidth
+    addEventListener('resize', () => {
+      if (innerWidth === width) return
+      width = innerWidth
+      release()
+    }, { signal })
+  }
+
+  let controller: AbortController | null = null
+
+  async function mount() {
+    controller?.abort()
+    controller = null
+    if (!document.getElementById('chart')) return
+    controller = new AbortController()
+    const { signal } = controller
+    // a link to the method opens it: a closed <details> would leave the reader at a one-line summary
+    const method = document.getElementById('how-this-was-made') as HTMLDetailsElement | null
+    if (method) {
+      if (location.hash === '#how-this-was-made') method.open = true
+      document.addEventListener('click', (event) => {
+        if ((event.target as Element).closest?.('a[href="#how-this-was-made"]')) method.open = true
+      }, { signal })
+    }
+    // on a desk the season controls are pinned above the chart. The phone layout pins its own row, so it is left alone
+    const player = document.querySelector<HTMLElement>('.snet .player')
+    if (player && !matchMedia('(max-width: 899px)').matches) {
+      const controls = document.createElement('div')
+      controls.className = 'snet-controls'
+      player.before(controls)
+      controls.append(player)
+    }
+    const [{ mountNetwork }, data] = await Promise.all([import('./network.js'), import('./network-data.json')])
+    await document.fonts.ready // the chart measures names in the page's fonts before it places them
+    if (signal.aborted) return
+    mountNetwork(data.default, signal)
+    holdStatusHeight(signal)
+  }
+
+  document.addEventListener('astro:page-load', mount)
+  document.addEventListener('astro:before-swap', () => {
+    controller?.abort()
+    controller = null
+  })
+</script>
+
+<style is:global>
+  .snet,
+  .snet-duo {
+    --paper: var(--brand-paper);
+    --ink: var(--brand-ink);
+    --ink-soft: var(--color-text-muted);
+    --ink-faint: var(--color-text-faint);
+    --rule: var(--color-border);
+    --accent: var(--color-accent);
+    font-family: var(--font-body);
+    color: var(--ink);
+  }
+
+  /* the chart is wider than the reading column: it breaks out to the page, up to 1240px */
+  .snet {
+    margin-block: 3rem;
+    margin-inline: calc(50% - min(620px, 50vw - 1rem));
+  }
+
+  /* the same column as the article text: 720px with 2rem either side */
+  .snet-head,
+  .snet .player,
+  .snet #status {
+    max-width: 720px;
+    margin-inline: auto;
+    padding-inline: 2rem;
+    box-sizing: border-box;
+  }
+
+  /* below the article's 720px the chart block already starts 1rem in, so 1rem more reaches the text edge */
+  @media (max-width: 752px) {
+    .snet-head,
+    .snet .player,
+    .snet #status {
+      padding-inline: 1rem;
+    }
+  }
+
+  .snet-head h2 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    line-height: 1.25;
+    text-wrap: pretty;
+    font-weight: 600;
+  }
+
+  .snet-lede {
+    margin: 0;
+  }
+
+  .snet-lede .how {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--ink-faint);
+  }
+
+  .snet-lede .how::before {
+    content: 'How to use it. ';
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .snet button {
+    font: inherit;
+  }
+
+  .snet .by-touch {
+    display: none;
+  }
+
+  /* player: the position in words, a play button with a line of the 26 seasons, and two switches */
+  .snet .player {
+    margin-top: 1.5rem;
+  }
+
+  .snet .player .now {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .snet #season-out {
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .snet #all {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 0.875rem;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .snet #all:hover {
+    color: var(--color-accent-strong);
+  }
+
+  .snet #all[hidden] {
+    display: none;
+  }
+
+  .snet .player .bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .snet #play {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    background: var(--accent);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background var(--animation-speed-fast);
+  }
+
+  .snet #play:hover {
+    background: var(--color-accent-strong);
+  }
+
+  .snet #play .icon {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 8px 0 8px 14px;
+    border-color: transparent transparent transparent var(--paper);
+    margin-left: 4px;
+  }
+
+  .snet #play.playing .icon {
+    width: 14px;
+    height: 16px;
+    border: 0;
+    margin: 0;
+    background: linear-gradient(90deg, var(--paper) 0 5px, transparent 5px 9px, var(--paper) 9px 14px);
+  }
+
+  .snet #timeline {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding-top: 16px;
+    cursor: pointer;
+    outline: none;
+    touch-action: pan-y;
+  }
+
+  .snet #ruler {
+    display: flex;
+    gap: 3px;
+  }
+
+  .snet #ruler .seg {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .snet #ruler .seg i {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--rule);
+  }
+
+  .snet #ruler .seg.in i {
+    background: var(--color-neutral-600);
+  }
+
+  .snet #ruler .seg.on i {
+    background: var(--accent);
+  }
+
+  .snet #ruler .seg span {
+    display: block;
+    margin-top: 9px;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .snet #ruler .seg.on span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .snet #thumb {
+    position: absolute;
+    top: 10px;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 3px solid var(--accent);
+    box-sizing: border-box;
+    pointer-events: none;
+    transition: left 0.18s ease;
+  }
+
+  .snet #thumb[hidden] {
+    display: none;
+  }
+
+  .snet .player .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 14px 0 0 60px;
+  }
+
+  .snet .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 24px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .snet .switch input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .snet .switch .knob {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--color-neutral-500);
+    transition: background 0.15s;
+  }
+
+  .snet .switch .knob::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: left 0.15s;
+  }
+
+  .snet .switch input:checked + .knob {
+    background: var(--ink);
+  }
+
+  .snet .switch input:checked + .knob::after {
+    left: 16px;
+  }
+
+  .snet .step {
+    display: none;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .snet .step span {
+    width: 9px;
+    height: 9px;
+    border: solid var(--ink);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(-45deg);
+    margin-left: -4px;
+  }
+
+  .snet #prev span {
+    transform: rotate(135deg);
+    margin-left: 4px;
+  }
+
+  .snet #play:focus-visible,
+  .snet #all:focus-visible,
+  .snet .step:focus-visible,
+  .snet .switch input:focus-visible + .knob {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .snet #timeline:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+    border-radius: 6px;
+  }
+
+  .snet #status {
+    margin-top: 1.25rem;
+    margin-bottom: 0;
+  }
+
+  .snet #status:empty {
+    display: none;
+  }
+
+  /* the answer under the controls changes length as the chart plays. It keeps room for its longest message, 2 lines,
+     so the chart below never jumps. One line is 1.5em. On a phone there is no room for it: the chart and the
+     tooltip carry the season, and the line is left out */
+  .snet #status {
+    min-height: 3.1em;
+  }
+
+  @media (max-width: 760px) {
+    .snet #status {
+      display: none;
+    }
+  }
+
+  /* the network */
+  .snet-figure {
+    position: relative;
+    margin: 1rem 0 0;
+  }
+
+  .snet svg#chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    --t: 200ms;
+    --draw: 600ms;
+  }
+
+  .snet .link {
+    stroke: #2b2622;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .snet .link.star {
+    stroke: var(--accent);
+  }
+
+  .snet .node {
+    cursor: pointer;
+    outline: none;
+    transition: opacity var(--t) ease;
+  }
+
+  .snet .node circle {
+    stroke: var(--paper);
+    stroke-width: 1.5px;
+  }
+
+  .snet .node:focus-visible circle {
+    stroke: var(--ink);
+    stroke-width: 2.5px;
+  }
+
+  .snet .node.absent {
+    opacity: 0.3;
+  }
+
+  .snet .ring {
+    fill: none;
+    stroke: var(--ink) !important;
+    stroke-width: 2px !important;
+    opacity: 0;
+    transition: opacity var(--t) ease;
+  }
+
+  .snet .ring.on {
+    opacity: 1;
+  }
+
+  .snet .ripple {
+    fill: none;
+    stroke-width: 2px;
+    pointer-events: none;
+  }
+
+  .snet .labels text {
+    pointer-events: none;
+    font-size: 12px;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+    transition: opacity var(--t) ease;
+  }
+
+  .snet .labels text.major {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .snet .labels text.inside {
+    font-size: 13px;
+    stroke: none;
+  }
+
+  .snet .labels text.absent {
+    opacity: 0.35;
+  }
+
+  .snet .circle-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .snet .hull {
+    stroke: none;
+    fill-opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .snet .aside {
+    font-family: var(--font-note);
+    font-size: 18px;
+    fill: var(--accent);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .snet .tip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 9px 12px 10px;
+    border-radius: var(--radius-small);
+    font-size: 13px;
+    line-height: 1.45;
+    max-width: 260px;
+    box-shadow: var(--elevation-3);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .snet .tip b {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 14.5px;
+  }
+
+  .snet .tip .circ {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-neutral-500);
+    font-style: italic;
+  }
+
+  /* narrow screens: the tall layout, drawn at the width of the screen, with the season row pinned while the town scrolls */
+  .snet svg#chart.tall {
+    min-width: 0;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .snet svg.tall .labels text {
+    font-size: 13px;
+  }
+
+  .snet svg.tall .labels text.major {
+    font-size: 14.5px;
+  }
+
+  .snet .bar.pinned {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--paper);
+    margin: 14px 0 0;
+    padding: 8px 1rem 10px;
+    align-items: center;
+    box-shadow: 0 1px 0 var(--rule);
+  }
+
+  .snet .bar.pinned .now {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .snet .bar.pinned #timeline {
+    flex-basis: 100%;
+  }
+
+  .snet .bar.pinned #all {
+    min-height: 0;
+    padding: 2px 0;
+  }
+
+  @media (max-width: 899px), (hover: none) {
+    .snet .step {
+      display: grid;
+    }
+
+    .snet .by-mouse {
+      display: none;
+    }
+
+    .snet .by-touch {
+      display: inline;
+    }
+
+    .snet .player .bar {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .snet #timeline {
+      flex-basis: 100%;
+    }
+
+    .snet .player .opts {
+      margin-left: 0;
+      gap: 4px 28px;
+    }
+
+    .snet .switch {
+      min-height: 44px;
+    }
+  }
+
+  /* a desk: the season controls and the answer stay pinned above the chart while it is on screen */
+  @media (min-width: 900px) {
+    .snet-controls {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--paper);
+      padding-bottom: 0.75rem;
+      box-shadow: 0 1px 0 var(--rule);
+    }
+
+    .snet .player {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        'now opts'
+        'bar bar';
+      align-items: center;
+      padding-top: 0.75rem;
+    }
+
+    .snet .player .now {
+      grid-area: now;
+      margin-bottom: 0;
+    }
+
+    .snet .player .bar {
+      grid-area: bar;
+    }
+
+    .snet .player .opts {
+      grid-area: opts;
+      margin: 0;
+      gap: 4px 20px;
+    }
+
+    .snet #status {
+      margin-top: 1rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .snet #ruler {
+      gap: 2px;
+    }
+
+    .snet #ruler .seg.minor span {
+      visibility: hidden;
+    }
+
+    .snet .tip {
+      position: fixed !important;
+      left: 10px !important;
+      right: 10px;
+      top: auto !important;
+      bottom: 10px;
+      width: auto !important;
+      max-width: none;
+      z-index: 5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snet .link,
+    .snet .node,
+    .snet .labels text,
+    .snet .ring,
+    .snet #thumb,
+    .snet .switch .knob,
+    .snet .switch .knob::after {
+      transition: none;
+    }
+  }
+
+  /* the reading font in the chart: names, circle names, the intro and the answer. Garamond is smaller on the
+     body than Inter, so each size goes up a step. Controls stay in Inter */
+  .snet-lede,
+  .snet #status,
+  .snet svg text,
+  .snet .tip,
+  .snet-duo svg text,
+  .snet-duo figcaption {
+    font-family: var(--font-serif);
+  }
+
+  /* the typography plugin's body and heading greys, which the article text uses */
+  .snet-lede,
+  .snet #status {
+    color: oklch(0.373 0.034 259.733);
+  }
+
+  .snet-head h2 {
+    color: oklch(0.21 0.034 264.665);
+  }
+
+  .snet-lede {
+    font-size: 1.3rem;
+    line-height: 1.78;
+  }
+
+  .snet-lede .how {
+    font-family: var(--font-body);
+    line-height: 1.5;
+  }
+
+  .snet #status {
+    font-size: 1.3rem;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .snet .labels text {
+    font-size: 14.5px;
+  }
+
+  .snet .labels text.major {
+    font-size: 15.5px;
+  }
+
+  .snet .labels text.inside {
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+
+  .snet .circle-label {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .snet .tip {
+    font-size: 15px;
+  }
+
+  .snet .tip b {
+    font-size: 16.5px;
+  }
+
+  .snet-duo .lab {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .snet-duo .tick {
+    font-size: 13.5px;
+  }
+
+  .snet-duo figcaption {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  /* the Burns and Smithers bars, inside the reading column */
+  .snet-duo {
+    margin: 2rem 0;
+  }
+
+  .snet-duo figcaption {
+    margin-bottom: 0.5rem;
+    color: var(--ink-soft);
+  }
+
+  .snet-duo svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .snet-duo .bar {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .snet-duo .bar:hover rect,
+  .snet-duo .bar:focus-visible rect {
+    fill: var(--ink);
+  }
+
+  .snet-duo .rule {
+    stroke: var(--rule);
+  }
+
+  .snet-duo .lab {
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .snet-duo .tick {
+    font-size: 12px;
+    fill: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* "Show season 8" in the running text: a quiet link-like button that moves the chart */
+  .article-content button.season-go {
+    padding: 0;
+    margin-left: 0.25em;
+    border: 0;
+    background: none;
+    font-family: var(--font-body);
+    font-size: 0.8em;
+    font-weight: 500;
+    color: var(--color-accent);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .article-content button.season-go::after {
+    content: ' \2191';
+  }
+
+  .article-content button.season-go:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* the last one stands on its own line as a real button */
+  .article-content .back-to-chart button.season-go {
+    margin-left: 0;
+    padding: 0.55em 1.1em;
+    border: 1px solid var(--color-accent);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .article-content .back-to-chart button.season-go:hover {
+    background: var(--color-accent);
+    color: var(--brand-paper);
+    text-decoration: none;
+  }
+
+  .article-content button.season-go:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .snet-method {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .snet-method details {
+    margin-top: 0.75rem;
+  }
+
+  .snet-method summary {
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--brand-ink);
+  }
+
+  .snet-method p {
+    margin: 0.75rem 0 0;
+  }
+</style>
